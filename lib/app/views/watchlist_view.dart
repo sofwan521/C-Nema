@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/demo_session_controller.dart';
 import '../routes/app_routes.dart';
 import '../widgets/common.dart';
+import '../services/display_format.dart';
 import '../widgets/demo_ui.dart';
 
 class WatchlistView extends GetView<DemoSessionController> {
@@ -16,15 +17,26 @@ class WatchlistView extends GetView<DemoSessionController> {
         const SizedBox(height: 6),
         Obx(
           () => Text(
-            '${controller.watchlist.length} film menunggu ditonton',
+            '${DisplayFormat.movies(controller.watchlist.length)} to watch',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
+        if (controller.onlineReviews)
+          TextButton.icon(
+            onPressed: controller.loadWatchlist,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Refresh Watchlist'),
+          ),
+        const WatchlistSyncStatus(),
         const SizedBox(height: 18),
         Obx(() {
+          if (controller.loadingWatchlist.value ||
+              (controller.onlineReviews && !controller.watchlistReady.value)) {
+            return const SizedBox.shrink();
+          }
           if (controller.watchlist.isEmpty) {
             return const CinemaPanel(
-              child: Text('Watchlist masih kosong. Temukan film dari Beranda.'),
+              child: Text('Your watchlist is empty. Find a movie on Home.'),
             );
           }
           return Column(
@@ -43,23 +55,43 @@ class WatchlistView extends GetView<DemoSessionController> {
                       children: [
                         SmallAction(
                           key: Key('watch-review-$id'),
-                          label: 'Tulis Review',
-                          onPressed: () => Get.toNamed(
-                            AppRoutes.writeReview,
-                            arguments: movie,
-                          ),
+                          label: controller.reviewFor(id) == null
+                              ? 'Write Review'
+                              : 'Edit Review',
+                          onPressed: () {
+                            if (controller.dataMutation ||
+                                (controller.onlineReviews &&
+                                    !controller.reviewsReady.value)) {
+                              return;
+                            }
+                            Get.toNamed(
+                              AppRoutes.writeReview,
+                              arguments: movie,
+                            );
+                          },
                         ),
                         SmallAction(
                           key: Key('remove-watch-$id'),
-                          label: 'Hapus',
+                          label: 'Delete',
                           destructive: true,
                           onPressed: () async {
+                            if (controller.dataMutation) {
+                              return;
+                            }
+                            final generation = controller.accountGeneration;
                             if (await confirmDemoAction(
-                              title: 'Hapus dari watchlist?',
-                              description:
-                                  '${movie.title} akan dihapus dari watchlist demo saja.',
+                              action: controller.onlineReviews
+                                  ? 'Remove'
+                                  : 'Delete',
+                              title: 'Remove from Watchlist?',
+                              description: controller.onlineReviews
+                                  ? 'Remove ${movie.title} from your watchlist?'
+                                  : 'Remove ${movie.title} from your watchlist?',
                             )) {
-                              controller.toggleWatchlist(id);
+                              if (generation != controller.accountGeneration) {
+                                return;
+                              }
+                              await controller.removeFromWatchlist(id);
                             }
                           },
                         ),
@@ -71,7 +103,7 @@ class WatchlistView extends GetView<DemoSessionController> {
             }).toList(),
           );
         }),
-        const DemoNotice(),
+        const DemoNotice(showWatchSync: false),
       ],
     ),
   );

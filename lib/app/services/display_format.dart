@@ -1,33 +1,35 @@
 abstract final class DisplayFormat {
   static const months = [
-    'Januari',
-    'Februari',
-    'Maret',
+    'January',
+    'February',
+    'March',
     'April',
-    'Mei',
-    'Juni',
-    'Juli',
-    'Agustus',
+    'May',
+    'June',
+    'July',
+    'August',
     'September',
-    'Oktober',
+    'October',
     'November',
-    'Desember',
+    'December',
   ];
   static String date(DateTime value) =>
       '${value.day} ${months[value.month - 1]} ${value.year}';
   static String weekdayDate(DateTime value) {
     const weekdays = [
-      'Senin',
-      'Selasa',
-      'Rabu',
-      'Kamis',
-      'Jumat',
-      'Sabtu',
-      'Minggu',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
     ];
     return '${weekdays[value.weekday - 1]}, ${date(value)}';
   }
 
-  static String rating(double value) =>
-      value.toStringAsFixed(1).replaceAll('.', ',');
+  static String movies(int count) =>
+      '$count ${count == 1 ? 'movie' : 'movies'}';
+
+  static String rating(double value) => value.toStringAsFixed(1);
 }

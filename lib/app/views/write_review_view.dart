@@ -11,7 +11,10 @@ class WriteReviewView extends GetView<ReviewFormController> {
   Widget build(BuildContext context) {
     final movie = controller.movie;
     return Scaffold(
-      appBar: const CinemaHeader(title: 'TULIS REVIEW', back: true),
+      appBar: CinemaHeader(
+        title: controller.editing ? 'EDIT REVIEW' : 'WRITE REVIEW',
+        back: true,
+      ),
       body: PageContent(
         child: movie == null
             ? const MissingMovie()
@@ -27,7 +30,7 @@ class WriteReviewView extends GetView<ReviewFormController> {
                       initialValue: controller.rating.value,
                       validator: (value) =>
                           value == null || value < 1 || value > 5
-                          ? 'Pilih rating 1 sampai 5.'
+                          ? 'Choose a rating from 1 to 5.'
                           : null,
                       builder: (field) => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,7 +53,9 @@ class WriteReviewView extends GetView<ReviewFormController> {
                                     5,
                                     (index) => IconButton(
                                       key: Key('star-${index + 1}'),
-                                      tooltip: '${index + 1} bintang',
+                                      tooltip: index == 0
+                                          ? '1 star'
+                                          : '${index + 1} stars',
                                       constraints: const BoxConstraints(
                                         minWidth: 40,
                                         minHeight: 44,
@@ -87,7 +92,7 @@ class WriteReviewView extends GetView<ReviewFormController> {
                     ),
                     const SizedBox(height: 14),
                     CinemaField(
-                      label: 'TANGGAL TONTON',
+                      label: 'DATE WATCHED',
                       child: TextFormField(
                         key: const Key('watched-date'),
                         controller: controller.dateText,
@@ -100,17 +105,17 @@ class WriteReviewView extends GetView<ReviewFormController> {
                           ),
                         ),
                         validator: (_) => controller.dateText.text.isEmpty
-                            ? 'Tanggal tonton wajib diisi.'
+                            ? 'Choose a date watched.'
                             : controller.watchedDate.isAfter(
                                 controller.session.today,
                               )
-                            ? 'Tanggal tidak boleh di masa depan.'
+                            ? 'The date cannot be in the future.'
                             : null,
                       ),
                     ),
                     const SizedBox(height: 14),
                     CinemaField(
-                      label: 'ULASAN',
+                      label: 'REVIEW',
                       child: TextFormField(
                         key: const Key('review-text'),
                         controller: controller.reviewText,
@@ -119,25 +124,42 @@ class WriteReviewView extends GetView<ReviewFormController> {
                         maxLength: 500,
                         textCapitalization: TextCapitalization.sentences,
                         decoration: const InputDecoration(
-                          hintText: 'Bagaimana kesanmu setelah menonton?',
+                          hintText: 'What did you think? (optional)',
                         ),
-                        validator: (value) =>
-                            (value?.characters.length ?? 0) > 500
-                            ? 'Ulasan maksimal 500 karakter.'
+                        validator: (value) => (value?.runes.length ?? 0) > 500
+                            ? 'Reviews can contain up to 500 characters.'
                             : null,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    GoldButton(
-                      key: const Key('save-review'),
-                      label: 'Simpan Review',
-                      onPressed: controller.save,
+                    Obx(
+                      () => Column(
+                        children: [
+                          if (controller.error.value.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Text(
+                                controller.error.value,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ),
+                          if (controller.saving.value)
+                            const LinearProgressIndicator(),
+                          GoldButton(
+                            key: const Key('save-review'),
+                            label: controller.saving.value
+                                ? 'Saving…'
+                                : 'Save Review',
+                            onPressed: controller.saving.value
+                                ? null
+                                : controller.save,
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 14),
-                    Text(
-                      'Rating wajib dipilih, tanggal tonton tidak boleh di masa depan, dan satu film hanya boleh satu review per pengguna.',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                    const SizedBox(height: 12),
                     const DemoNotice(),
                   ],
                 ),

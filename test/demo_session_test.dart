@@ -28,7 +28,7 @@ void main() {
     () {
       session.saveReview(
         DemoReview(
-          movieId: 4,
+          movieId: 569094,
           rating: 4,
           watchedDate: session.today,
           text: 'Contoh',
@@ -36,43 +36,48 @@ void main() {
       );
       session.saveReview(
         DemoReview(
-          movieId: 4,
+          movieId: 569094,
           rating: 5,
           watchedDate: session.today,
           text: 'Revisi',
         ),
       );
       expect(session.reviews.length, 4);
-      expect(session.watchlist, isNot(contains(4)));
-      expect(session.reviewFor(4)!.text, 'Revisi');
+      expect(session.watchlist, isNot(contains(569094)));
+      expect(session.reviewFor(569094)!.text, 'Revisi');
       session.reset();
       expect(session.reviews.length, 3);
-      expect(session.watchlist, contains(4));
+      expect(session.watchlist, contains(569094));
     },
   );
   test('Favorite genre handles ties, low ratings and no reviews', () {
     session.reviews.assignAll([
       DemoReview(
-        movieId: 4,
+        movieId: 569094,
         rating: 5,
         watchedDate: DateTime(2026, 11, 12),
         text: '',
       ),
       DemoReview(
-        movieId: 6,
+        movieId: 693134,
         rating: 5,
         watchedDate: DateTime(2026, 11, 13),
         text: '',
       ),
     ]);
-    expect(session.favoriteGenre, 'Petualangan');
+    expect(session.favoriteGenre, 'Adventure');
     session.reviews.assignAll([
-      DemoReview(movieId: 1, rating: 3, watchedDate: session.today, text: ''),
+      DemoReview(
+        movieId: 157336,
+        rating: 3,
+        watchedDate: session.today,
+        text: '',
+      ),
     ]);
-    expect(session.favoriteGenre, 'Belum tersedia');
+    expect(session.favoriteGenre, 'Not available');
     session.reviews.clear();
     expect(session.average(session.reviews), 0);
-    expect(session.favoriteGenre, 'Belum tersedia');
+    expect(session.favoriteGenre, 'Not available');
   });
   test(
     'Combined filters and ordering work without changing source reviews',
@@ -81,10 +86,13 @@ void main() {
       history.rating.value = 4;
       history.genre.value = 'Drama';
       history.order.value = 1;
-      expect(history.visibleReviews.map((review) => review.movieId), [3, 2]);
+      expect(history.visibleReviews.map((review) => review.movieId), [
+        244786,
+        496243,
+      ]);
       expect(session.reviews.length, 3);
       history.clearFilters();
-      expect(history.visibleReviews.first.movieId, 1);
+      expect(history.visibleReviews.first.movieId, 157336);
     },
   );
 }

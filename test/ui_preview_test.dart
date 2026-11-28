@@ -75,7 +75,7 @@ void main() {
     await capturePage('02-register');
     await tapVisible(tester, find.byKey(const Key('enter-demo')));
     await capturePage('03-home');
-    await tapVisible(tester, find.byKey(const Key('movie-1')));
+    await tapVisible(tester, find.byKey(const Key('movie-157336')));
     await capturePage('04-detail');
     await tapVisible(tester, find.byKey(const Key('write-review')));
     await capturePage('05-review');

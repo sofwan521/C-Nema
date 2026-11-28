@@ -15,7 +15,7 @@ class ReviewHistoryView extends GetView<HistoryController> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Riwayat', style: Theme.of(context).textTheme.headlineMedium),
+        Text('History', style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -41,15 +41,17 @@ class ReviewHistoryView extends GetView<HistoryController> {
                 key: const Key('rating-filter'),
                 label: controller.rating.value == 0
                     ? 'Rating'
-                    : '${controller.rating.value} bintang',
+                    : controller.rating.value == 1
+                    ? '1 star'
+                    : '${controller.rating.value} stars',
                 value: controller.rating.value,
                 options: const {
-                  0: 'Semua rating',
-                  5: '5 bintang',
-                  4: '4 bintang',
-                  3: '3 bintang',
-                  2: '2 bintang',
-                  1: '1 bintang',
+                  0: 'All Ratings',
+                  5: '5 stars',
+                  4: '4 stars',
+                  3: '3 stars',
+                  2: '2 stars',
+                  1: '1 star',
                 },
                 onSelected: (value) => controller.rating.value = value,
               ),
@@ -62,7 +64,7 @@ class ReviewHistoryView extends GetView<HistoryController> {
                     : controller.genre.value,
                 value: controller.genre.value,
                 options: {
-                  '': 'Semua genre',
+                  '': 'All Genres',
                   for (final genre in controller.genres) genre: genre,
                 },
                 onSelected: (value) => controller.genre.value = value,
@@ -72,33 +74,41 @@ class ReviewHistoryView extends GetView<HistoryController> {
               () => FilterMenu<int>(
                 key: const Key('sort-filter'),
                 label: [
-                  'Terbaru',
-                  'Terlama',
-                  'Rating tertinggi',
+                  'Newest',
+                  'Oldest',
+                  'Highest Rated',
                 ][controller.order.value],
                 value: controller.order.value,
-                options: const {
-                  0: 'Terbaru',
-                  1: 'Terlama',
-                  2: 'Rating tertinggi',
-                },
+                options: const {0: 'Newest', 1: 'Oldest', 2: 'Highest Rated'},
                 onSelected: (value) => controller.order.value = value,
               ),
             ),
           ],
         ),
+        if (controller.session.onlineReviews)
+          TextButton.icon(
+            onPressed: controller.session.loadReviews,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Refresh History'),
+          ),
+        const ReviewSyncStatus(),
         const SizedBox(height: 10),
         Obx(() {
           final reviews = controller.visibleReviews;
+          if (controller.session.loadingReviews.value ||
+              (!controller.session.reviewsReady.value &&
+                  controller.session.onlineReviews)) {
+            return const SizedBox.shrink();
+          }
           if (reviews.isEmpty) {
             return CinemaPanel(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Belum ada review yang sesuai.'),
+                  const Text('No reviews match your filters.'),
                   TextButton(
                     onPressed: controller.clearFilters,
-                    child: const Text('Reset filter'),
+                    child: const Text('Clear Filters'),
                   ),
                 ],
               ),
@@ -117,7 +127,7 @@ class ReviewHistoryView extends GetView<HistoryController> {
                     const SizedBox(height: 3),
                     Stars(rating: review.rating),
                     Text(
-                      'Ditonton ${DisplayFormat.date(review.watchedDate)}',
+                      'Watched ${DisplayFormat.date(review.watchedDate)}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     if (review.text.isNotEmpty)
@@ -143,15 +153,26 @@ class ReviewHistoryView extends GetView<HistoryController> {
                         ),
                         SmallAction(
                           key: Key('delete-review-${movie.id}'),
-                          label: 'Hapus',
+                          label: 'Delete',
                           destructive: true,
                           onPressed: () async {
+                            if (controller.session.mutatingReview.value) return;
+                            final generation =
+                                controller.session.accountGeneration;
                             if (await confirmDemoAction(
-                              title: 'Hapus review?',
-                              description:
-                                  'Review ${movie.title} akan dihapus dari sesi demo ini saja.',
+                              action: controller.session.onlineReviews
+                                  ? 'Delete Review'
+                                  : 'Delete',
+                              title: 'Delete Review?',
+                              description: controller.session.onlineReviews
+                                  ? 'Delete your review of ${movie.title}?'
+                                  : 'Delete your review of ${movie.title}?',
                             )) {
-                              controller.session.removeReview(movie.id);
+                              if (generation !=
+                                  controller.session.accountGeneration) {
+                                return;
+                              }
+                              await controller.session.deleteReview(movie.id);
                             }
                           },
                         ),
@@ -163,7 +184,7 @@ class ReviewHistoryView extends GetView<HistoryController> {
             }).toList(),
           );
         }),
-        const DemoNotice(),
+        const DemoNotice(showSync: false),
       ],
     ),
   );

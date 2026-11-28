@@ -4,7 +4,7 @@ import '../models/movie.dart';
 abstract final class DemoCatalog {
   static const movies = [
     Movie(
-      id: 1,
+      id: 157336,
       title: 'Interstellar',
       year: 2014,
       genres: 'Sci-Fi, Drama',
@@ -12,10 +12,10 @@ abstract final class DemoCatalog {
       tmdbRating: 8.4,
       popularity: 80,
       synopsis:
-          'Ketika bumi semakin sulit dihuni, seorang mantan pilot bergabung dengan tim penjelajah antariksa untuk mencari rumah baru bagi umat manusia. Perjalanan itu menguji batas waktu, harapan, dan ikatannya dengan keluarga.',
+          'As Earth becomes uninhabitable, a former pilot joins a space mission to find a new home for humanity.',
     ),
     Movie(
-      id: 2,
+      id: 496243,
       title: 'Parasite',
       year: 2019,
       genres: 'Drama, Thriller',
@@ -23,62 +23,62 @@ abstract final class DemoCatalog {
       tmdbRating: 8.5,
       popularity: 70,
       synopsis:
-          'Keluarga Kim melihat kesempatan mengubah nasib ketika putra mereka bekerja di rumah keluarga Park. Kedua keluarga semakin dekat, hingga sebuah rahasia mengubah segalanya.',
+          'The Kim family sees a chance to change their lives when their son starts working for the wealthy Park family.',
     ),
     Movie(
-      id: 3,
+      id: 244786,
       title: 'Whiplash',
       year: 2014,
-      genres: 'Drama, Musik',
+      genres: 'Drama, Music',
       duration: 107,
       tmdbRating: 8.4,
       popularity: 65,
       synopsis:
-          'Seorang drummer muda yang ambisius masuk ke kelompok jazz bergengsi. Di bawah arahan seorang pengajar yang keras, ia menghadapi pilihan sulit tentang ambisi dan batas kemampuannya.',
+          'An ambitious young drummer joins an elite jazz ensemble under a demanding instructor.',
     ),
     Movie(
-      id: 4,
+      id: 569094,
       title: 'Spider-Man: Across the Spider-Verse',
       year: 2023,
-      genres: 'Animasi, Aksi',
+      genres: 'Animation, Action',
       duration: 140,
       tmdbRating: 8.4,
       popularity: 99,
       synopsis:
-          'Miles Morales bertemu kembali dengan Gwen Stacy dan menjelajahi multiverse. Saat para Spider-Man berbeda pendapat tentang cara menghadapi ancaman, Miles harus menentukan jalannya sendiri.',
+          'Miles Morales reunites with Gwen Stacy and travels across the multiverse, where he must find his own path.',
     ),
     Movie(
-      id: 5,
+      id: 872585,
       title: 'Oppenheimer',
       year: 2023,
-      genres: 'Drama, Sejarah',
+      genres: 'Drama, History',
       duration: 180,
       tmdbRating: 8.1,
       popularity: 95,
       synopsis:
-          'Kisah fisikawan J. Robert Oppenheimer dalam pengembangan bom atom dan pergulatan moral yang mengikuti pencapaian ilmiah tersebut.',
+          'The story of physicist J. Robert Oppenheimer and the moral consequences of developing the atomic bomb.',
     ),
     Movie(
-      id: 6,
+      id: 693134,
       title: 'Dune: Part Two',
       year: 2024,
-      genres: 'Sci-Fi, Petualangan',
+      genres: 'Sci-Fi, Adventure',
       duration: 167,
       tmdbRating: 8.2,
       popularity: 92,
       synopsis:
-          'Paul Atreides bergabung dengan Chani dan kaum Fremen di Arrakis. Ia harus memilih antara cinta dan takdir yang dapat menentukan masa depan semesta.',
+          'Paul Atreides joins Chani and the Fremen on Arrakis, facing a choice between love and the fate of the universe.',
     ),
     Movie(
-      id: 7,
+      id: 666277,
       title: 'Past Lives',
       year: 2023,
-      genres: 'Drama, Romantis',
+      genres: 'Drama, Romance',
       duration: 106,
       tmdbRating: 7.8,
       popularity: 60,
       synopsis:
-          'Dua sahabat masa kecil yang terpisah karena perpindahan keluarga bertemu kembali bertahun-tahun kemudian. Mereka merenungkan cinta, pilihan, dan kehidupan yang mungkin mereka jalani.',
+          'Two childhood friends reunite years after being separated, reflecting on love, choices and the lives they could have lived.',
     ),
   ];
 }

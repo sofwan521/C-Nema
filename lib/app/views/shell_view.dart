@@ -10,7 +10,7 @@ import 'watchlist_view.dart';
 
 class ShellView extends GetView<ShellController> {
   const ShellView({super.key});
-  static const labels = ['Beranda', 'Riwayat', 'Watchlist', 'Akun'];
+  static const labels = ['Home', 'History', 'Watchlist', 'Account'];
 
   @override
   Widget build(BuildContext context) => Scaffold(

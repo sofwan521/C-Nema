@@ -1,39 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/login_controller.dart';
+import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 
-class LoginView extends GetView<LoginController> {
+class LoginView extends StatefulWidget {
   const LoginView({super.key});
+  @override
+  State<LoginView> createState() => _LoginViewState();
+}
+
+class _LoginViewState extends State<LoginView> {
+  final _formKey = GlobalKey<FormState>();
+  LoginController get controller => Get.find<LoginController>();
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: const CinemaHeader(),
     body: PageContent(
       child: Padding(
-        padding: const EdgeInsets.only(top: 36),
+        padding: const EdgeInsets.only(top: 24),
         child: Form(
-          key: controller.formKey,
+          key: _formKey,
           child: Obx(
             () => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Ulas. Simpan. Temukan.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 6),
-                Text(
                   controller.registering.value
-                      ? 'Mulai cerita filmmu'
-                      : 'Selamat datang di C-Nema',
+                      ? 'Create an Account'
+                      : 'Welcome to C-Nema',
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Catat setiap film yang kamu tonton dan nilai dengan caramu sendiri.',
-                ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 24),
                 CinemaField(
                   label: 'EMAIL',
                   child: TextFormField(
@@ -42,19 +41,19 @@ class LoginView extends GetView<LoginController> {
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
-                      hintText: 'nama@email.com',
+                      hintText: 'name@example.com',
                     ),
                     validator: (value) =>
                         RegExp(
                           r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
                         ).hasMatch(value?.trim() ?? '')
                         ? null
-                        : 'Masukkan email yang valid.',
+                        : 'Enter a valid email address.',
                   ),
                 ),
                 const SizedBox(height: 14),
                 CinemaField(
-                  label: 'KATA SANDI',
+                  label: 'PASSWORD',
                   child: TextFormField(
                     key: const Key('password-field'),
                     controller: controller.password,
@@ -65,11 +64,11 @@ class LoginView extends GetView<LoginController> {
                         ? TextInputAction.next
                         : TextInputAction.done,
                     decoration: InputDecoration(
-                      hintText: 'Minimal 6 karakter',
+                      hintText: 'At least 6 characters',
                       suffixIcon: IconButton(
                         tooltip: controller.obscurePassword.value
-                            ? 'Tampilkan kata sandi'
-                            : 'Sembunyikan kata sandi',
+                            ? 'Show Password'
+                            : 'Hide Password',
                         onPressed: controller.obscurePassword.toggle,
                         icon: Icon(
                           controller.obscurePassword.value
@@ -81,27 +80,46 @@ class LoginView extends GetView<LoginController> {
                       ),
                     ),
                     validator: (value) => (value?.length ?? 0) < 6
-                        ? 'Kata sandi minimal 6 karakter.'
+                        ? 'Use at least 6 characters.'
                         : null,
                   ),
                 ),
+                if (!controller.registering.value)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      key: const Key('forgot-password'),
+                      onPressed:
+                          controller.auth.busy.value ||
+                              controller.auth.restoring.value
+                          ? null
+                          : () {
+                              controller.auth.clearFeedback();
+                              Get.toNamed(
+                                AppRoutes.forgotPassword,
+                                arguments: controller.email.text.trim(),
+                              );
+                            },
+                      child: const Text('Forgot password?'),
+                    ),
+                  ),
                 if (controller.registering.value) ...[
                   const SizedBox(height: 14),
                   CinemaField(
-                    label: 'KONFIRMASI KATA SANDI',
+                    label: 'CONFIRM PASSWORD',
                     child: TextFormField(
                       key: const Key('confirm-password-field'),
                       controller: controller.confirmation,
                       obscureText: controller.obscurePassword.value,
                       autocorrect: false,
                       enableSuggestions: false,
-                      decoration: const InputDecoration(
-                        hintText: 'Ulangi kata sandi contoh',
+                      decoration: InputDecoration(
+                        hintText: 'Confirm your password',
                       ),
                       validator: (value) =>
                           value != controller.password.text ||
                               (value?.isEmpty ?? true)
-                          ? 'Konfirmasi kata sandi belum cocok.'
+                          ? 'Passwords do not match.'
                           : null,
                     ),
                   ),
@@ -109,32 +127,75 @@ class LoginView extends GetView<LoginController> {
                 const SizedBox(height: 20),
                 GoldButton(
                   key: const Key('submit-login'),
-                  label: controller.registering.value ? 'Daftar' : 'Masuk',
-                  onPressed: controller.submitDemo,
+                  label: controller.auth.restoring.value
+                      ? 'Restoring session…'
+                      : controller.auth.busy.value
+                      ? 'Please wait…'
+                      : controller.registering.value
+                      ? 'Sign Up'
+                      : 'Log In',
+                  onPressed:
+                      controller.auth.busy.value ||
+                          controller.auth.restoring.value
+                      ? null
+                      : () => controller.submitDemo(_formKey),
                 ),
+                if (controller.auth.busy.value ||
+                    controller.auth.restoring.value)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 10),
+                    child: LinearProgressIndicator(),
+                  ),
+                if (controller.auth.error.value.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      controller.auth.error.value,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                if (controller.auth.message.value.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(controller.auth.message.value),
+                  ),
+                if (controller.auth.verificationPending.value)
+                  TextButton(
+                    key: const Key('resend-verification'),
+                    onPressed: controller.auth.busy.value
+                        ? null
+                        : () => controller.auth.resendVerification(
+                            controller.email.text,
+                          ),
+                    child: const Text('Resend Verification Email'),
+                  ),
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
                     key: const Key('toggle-register'),
-                    onPressed: controller.toggleMode,
+                    onPressed: () => controller.toggleMode(formKey: _formKey),
                     child: Text(
                       controller.registering.value
-                          ? 'Kembali ke masuk'
-                          : 'Daftar akun baru',
+                          ? 'Back to Log In'
+                          : 'Create Account',
                     ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  'Demo UI saja. Akun dan perubahan tidak disimpan permanen. Gunakan email dan kata sandi contoh.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                TextButton(
-                  key: const Key('enter-demo'),
-                  onPressed: controller.enterDemo,
-                  child: const Text('Jelajahi demo tanpa akun'),
-                ),
+                if (!controller.auth.enabled)
+                  TextButton(
+                    key: const Key('enter-demo'),
+                    onPressed: controller.enterDemo,
+                    child: const Text('Preview Without an Account'),
+                  ),
+                if (controller.auth.configurationMessage.isNotEmpty)
+                  Text(
+                    controller.auth.configurationMessage,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
               ],
             ),
           ),

@@ -18,3 +18,12 @@ android/key.properties
 *.keystore
 .env
 .env.*
+# Local build credentials (never add this file to Git).
+config/tmdb.json
+config/supabase.json
+config/auth_test.local.json
+config/database.local.json
+
+# Release outputs and private signing identity
+dist/
+android/keystore/

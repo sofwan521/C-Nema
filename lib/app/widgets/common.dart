@@ -123,7 +123,7 @@ class CinemaField extends StatelessWidget {
 class GoldButton extends StatelessWidget {
   const GoldButton({super.key, required this.label, required this.onPressed});
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(

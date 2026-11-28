@@ -9,10 +9,7 @@ class HistoryController extends GetxController {
   final genre = ''.obs;
   final order = 0.obs;
   List<String> get genres =>
-      session.repository.movies
-          .expand((movie) => movie.genreList)
-          .toSet()
-          .toList()
+      session.movies.expand((movie) => movie.genreList).toSet().toList()
         ..sort();
   List<DemoReview> get visibleReviews {
     final result = session.reviews
@@ -32,8 +29,8 @@ class HistoryController extends GetxController {
         if (comparison != 0) return comparison;
       }
       return order.value == 1
-          ? a.watchedDate.compareTo(b.watchedDate)
-          : b.watchedDate.compareTo(a.watchedDate);
+          ? session.createdDate(a).compareTo(session.createdDate(b))
+          : session.createdDate(b).compareTo(session.createdDate(a));
     });
     return result;
   }

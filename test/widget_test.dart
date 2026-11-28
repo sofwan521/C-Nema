@@ -29,8 +29,8 @@ void main() {
       await tester.pumpWidget(const CNemaApp());
       await tester.pumpAndSettle();
       await tapVisible(tester, find.byKey(const Key('submit-login')));
-      expect(find.text('Masukkan email yang valid.'), findsOneWidget);
-      expect(find.text('Kata sandi minimal 6 karakter.'), findsOneWidget);
+      expect(find.text('Enter a valid email address.'), findsOneWidget);
+      expect(find.text('Use at least 6 characters.'), findsOneWidget);
       await tapVisible(tester, find.byKey(const Key('toggle-register')));
       expect(find.byKey(const Key('confirm-password-field')), findsOneWidget);
       await tester.enterText(
@@ -46,13 +46,13 @@ void main() {
         'berbeda',
       );
       await tapVisible(tester, find.byKey(const Key('submit-login')));
-      expect(find.text('Konfirmasi kata sandi belum cocok.'), findsOneWidget);
+      expect(find.text('Passwords do not match.'), findsOneWidget);
       await tester.enterText(
         find.byKey(const Key('confirm-password-field')),
         'contoh123',
       );
       await tapVisible(tester, find.byKey(const Key('submit-login')));
-      expect(find.text('Mau nonton apa hari ini?'), findsOneWidget);
+      expect(find.text('Discover Movies'), findsOneWidget);
       expect(Get.find<DemoSessionController>().email.value, 'film@example.com');
       expect(tester.takeException(), isNull);
     },
@@ -62,13 +62,13 @@ void main() {
     'Seven screens open and selected films retain their own metadata',
     (tester) async {
       await openDemo(tester);
-      await tapVisible(tester, find.byKey(const Key('movie-2')));
+      await tapVisible(tester, find.byKey(const Key('movie-496243')));
       expect(find.text('Parasite (2019)'), findsOneWidget);
-      expect(find.text('132 menit'), findsOneWidget);
-      expect(find.text('8,5 / 10'), findsOneWidget);
+      expect(find.text('132 min'), findsOneWidget);
+      expect(find.text('8.5 / 10'), findsOneWidget);
       await tapVisible(tester, find.byKey(const Key('write-review')));
-      expect(find.text('TULIS REVIEW'), findsOneWidget);
-      expect(Get.find<ReviewFormController>().movie!.id, 2);
+      expect(find.text('EDIT REVIEW'), findsOneWidget);
+      expect(Get.find<ReviewFormController>().movie!.id, 496243);
       expect(Get.find<ReviewFormController>().rating.value, 4);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
@@ -88,10 +88,10 @@ void main() {
     'Home categories differ, local search covers the catalog and survives tab changes',
     (tester) async {
       await openDemo(tester);
-      await tapVisible(tester, find.text('Populer'));
-      expect(Get.find<HomeController>().visibleMovies.first.id, 4);
-      await tapVisible(tester, find.text('Rating Tinggi'));
-      expect(Get.find<HomeController>().visibleMovies.first.id, 2);
+      await tapVisible(tester, find.text('Popular'));
+      expect(Get.find<HomeController>().visibleMovies.first.id, 569094);
+      await tapVisible(tester, find.text('Top Rated'));
+      expect(Get.find<HomeController>().visibleMovies.first.id, 496243);
       await tester.enterText(
         find.byKey(const Key('movie-search')),
         'past lives',
@@ -107,10 +107,7 @@ void main() {
         'tidak-ada',
       );
       await tester.pumpAndSettle();
-      expect(
-        find.text('Film tidak ditemukan dalam koleksi demo.'),
-        findsOneWidget,
-      );
+      expect(find.text('No movies found.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -121,10 +118,10 @@ void main() {
       await openDemo(tester);
       final session = Get.find<DemoSessionController>();
       await tapVisible(tester, find.byKey(const Key('tab-2')));
-      await tapVisible(tester, find.byKey(const Key('watch-review-4')));
+      await tapVisible(tester, find.byKey(const Key('watch-review-569094')));
       final form = Get.find<ReviewFormController>();
       await tapVisible(tester, find.byKey(const Key('save-review')));
-      expect(find.text('Pilih rating 1 sampai 5.'), findsOneWidget);
+      expect(find.text('Choose a rating from 1 to 5.'), findsOneWidget);
       expect(session.reviews.length, 3);
       await tapVisible(tester, find.byKey(const Key('star-5')));
       await tapVisible(tester, find.byKey(const Key('watched-date')));
@@ -133,11 +130,11 @@ void main() {
         find.byType(DatePickerDialog),
       );
       expect(picker.lastDate, session.today);
-      await tester.tap(find.text('Pilih'));
+      await tester.tap(find.text('Select'));
       await tester.pumpAndSettle();
       form.watchedDate = session.today.add(const Duration(days: 1));
       await tapVisible(tester, find.byKey(const Key('save-review')));
-      expect(find.text('Tanggal tidak boleh di masa depan.'), findsOneWidget);
+      expect(find.text('The date cannot be in the future.'), findsOneWidget);
       form.watchedDate = session.today;
       await tester.enterText(find.byKey(const Key('review-text')), 'a' * 501);
       expect(form.reviewText.text.length, 500);
@@ -147,11 +144,11 @@ void main() {
       );
       await tapVisible(tester, find.byKey(const Key('save-review')));
       expect(session.reviews.length, 4);
-      expect(session.watchlist.contains(4), isFalse);
-      expect(session.reviewFor(4)!.rating, 5);
+      expect(session.watchlist.contains(569094), isFalse);
+      expect(session.reviewFor(569094)!.rating, 5);
       expect(Get.find<ShellController>().selectedIndex.value, 1);
       expect(find.text('Ceritanya seru dan visualnya indah.'), findsOneWidget);
-      expect(find.textContaining('Belum tersimpan permanen.'), findsOneWidget);
+      expect(find.textContaining('for this preview only.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -162,24 +159,24 @@ void main() {
       await openDemo(tester);
       final session = Get.find<DemoSessionController>();
       await tapVisible(tester, find.byKey(const Key('tab-1')));
-      await tapVisible(tester, find.byKey(const Key('edit-review-1')));
+      await tapVisible(tester, find.byKey(const Key('edit-review-157336')));
       expect(
         Get.find<ReviewFormController>().reviewText.text,
-        session.reviewFor(1)!.text,
+        session.reviewFor(157336)!.text,
       );
       await tapVisible(tester, find.byKey(const Key('star-3')));
       await tapVisible(tester, find.byKey(const Key('save-review')));
       expect(session.reviews.length, 3);
-      expect(session.reviewFor(1)!.rating, 3);
-      await tapVisible(tester, find.byKey(const Key('delete-review-1')));
-      await tester.tap(find.text('Batal'));
+      expect(session.reviewFor(157336)!.rating, 3);
+      await tapVisible(tester, find.byKey(const Key('delete-review-157336')));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(session.reviews.length, 3);
-      await tapVisible(tester, find.byKey(const Key('delete-review-1')));
+      await tapVisible(tester, find.byKey(const Key('delete-review-157336')));
       await tester.tap(find.byKey(const Key('confirm-demo-action')));
       await tester.pumpAndSettle();
       expect(session.reviews.length, 2);
-      expect(session.reviewFor(1), isNull);
+      expect(session.reviewFor(157336), isNull);
       expect(tester.takeException(), isNull);
     },
   );
@@ -190,19 +187,19 @@ void main() {
     await openDemo(tester);
     await tapVisible(tester, find.byKey(const Key('tab-1')));
     await tapVisible(tester, find.byKey(const Key('rating-filter')));
-    await tester.tap(find.text('5 bintang'));
+    await tester.tap(find.text('5 stars'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('review-row-1')), findsOneWidget);
-    expect(find.byKey(const Key('review-row-2')), findsNothing);
+    expect(find.byKey(const Key('review-row-157336')), findsOneWidget);
+    expect(find.byKey(const Key('review-row-496243')), findsNothing);
     await tapVisible(tester, find.byKey(const Key('genre-filter')));
-    await tester.tap(find.text('Animasi'));
+    await tester.tap(find.text('Animation'));
     await tester.pumpAndSettle();
-    expect(find.text('Belum ada review yang sesuai.'), findsOneWidget);
-    await tapVisible(tester, find.text('Reset filter'));
+    expect(find.text('No reviews match your filters.'), findsOneWidget);
+    await tapVisible(tester, find.text('Clear Filters'));
     await tapVisible(tester, find.byKey(const Key('sort-filter')));
-    await tester.tap(find.text('Terlama').last);
+    await tester.tap(find.text('Oldest').last);
     await tester.pumpAndSettle();
-    expect(Get.find<HistoryController>().visibleReviews.first.movieId, 3);
+    expect(Get.find<HistoryController>().visibleReviews.first.movieId, 244786);
     expect(tester.takeException(), isNull);
   });
 
@@ -211,20 +208,26 @@ void main() {
     (tester) async {
       await openDemo(tester);
       final session = Get.find<DemoSessionController>();
-      await tapVisible(tester, find.byKey(const Key('movie-1')));
+      await tapVisible(tester, find.byKey(const Key('movie-157336')));
       await tapVisible(tester, find.byKey(const Key('toggle-watchlist')));
       expect(session.watchlist.length, 5);
       await tapVisible(tester, find.byKey(const Key('toggle-watchlist')));
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(session.watchlist.length, 5);
+      await tapVisible(tester, find.byKey(const Key('toggle-watchlist')));
+      await tester.tap(find.byKey(const Key('confirm-demo-action')));
+      await tester.pumpAndSettle();
       expect(session.watchlist.length, 4);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tapVisible(tester, find.byKey(const Key('tab-2')));
-      await tapVisible(tester, find.byKey(const Key('remove-watch-4')));
+      await tapVisible(tester, find.byKey(const Key('remove-watch-569094')));
       await tester.tap(find.byKey(const Key('confirm-demo-action')));
       await tester.pumpAndSettle();
       expect(session.watchlist.length, 3);
       await tapVisible(tester, find.byKey(const Key('tab-3')));
-      expect(find.text('3 film menunggu ditonton ›'), findsOneWidget);
+      expect(find.text('3 movies to watch ›'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -234,12 +237,12 @@ void main() {
   ) async {
     await openDemo(tester);
     final session = Get.find<DemoSessionController>();
-    session.removeReview(1);
+    session.removeReview(157336);
     await tapVisible(tester, find.byKey(const Key('tab-3')));
     await tapVisible(tester, find.byKey(const Key('logout')));
     await tester.tap(find.byKey(const Key('confirm-demo-action')));
     await tester.pumpAndSettle();
-    expect(find.text('Selamat datang di C-Nema'), findsOneWidget);
+    expect(find.text('Welcome to C-Nema'), findsOneWidget);
     expect(session.reviews.length, 3);
     expect(Get.isRegistered<HomeController>(), isFalse);
     expect(tester.takeException(), isNull);
@@ -253,14 +256,14 @@ void main() {
     session.reviews.clear();
     session.watchlist.clear();
     await tapVisible(tester, find.byKey(const Key('tab-1')));
-    expect(find.text('Belum ada review yang sesuai.'), findsOneWidget);
+    expect(find.text('No reviews match your filters.'), findsOneWidget);
     await tapVisible(tester, find.byKey(const Key('tab-2')));
     expect(
-      find.text('Watchlist masih kosong. Temukan film dari Beranda.'),
+      find.text('Your watchlist is empty. Find a movie on Home.'),
       findsOneWidget,
     );
     await tapVisible(tester, find.byKey(const Key('tab-3')));
-    expect(find.text('Mulai dengan menulis review pertamamu.'), findsOneWidget);
+    expect(find.text('No reviews yet.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -293,7 +296,7 @@ void main() {
         tester.testTextInput.hide();
         await tapVisible(tester, find.byKey(const Key('enter-demo')));
         expect(tester.takeException(), isNull);
-        await tapVisible(tester, find.byKey(const Key('movie-1')));
+        await tapVisible(tester, find.byKey(const Key('movie-157336')));
         expect(tester.takeException(), isNull);
         await tapVisible(tester, find.byKey(const Key('write-review')));
         expect(tester.takeException(), isNull);

@@ -6,18 +6,86 @@ import '../services/display_format.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
 
-class DemoNotice extends GetView<DemoSessionController> {
-  const DemoNotice({super.key});
+class ReviewSyncStatus extends GetView<DemoSessionController> {
+  const ReviewSyncStatus({super.key});
   @override
   Widget build(BuildContext context) => Obx(
-    () => Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Text(
-        controller.notice.value.isEmpty
-            ? 'Mode demo • perubahan hanya selama sesi'
-            : controller.notice.value,
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
+    () => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (controller.loadingReviews.value || controller.mutatingReview.value)
+          const LinearProgressIndicator(),
+        if (controller.reviewError.value.isNotEmpty) ...[
+          Text(
+            controller.reviewError.value,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          TextButton(
+            onPressed:
+                controller.loadingReviews.value ||
+                    controller.mutatingReview.value
+                ? null
+                : controller.loadReviews,
+            child: const Text('Retry'),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+class WatchlistSyncStatus extends GetView<DemoSessionController> {
+  const WatchlistSyncStatus({super.key});
+  @override
+  Widget build(BuildContext context) => Obx(
+    () => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (controller.loadingWatchlist.value ||
+            controller.mutatingWatchlist.value)
+          const LinearProgressIndicator(),
+        if (controller.watchlistError.value.isNotEmpty) ...[
+          Text(
+            controller.watchlistError.value,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          TextButton(
+            onPressed:
+                controller.dataMutation || controller.loadingWatchlist.value
+                ? null
+                : controller.loadWatchlist,
+            child: const Text('Retry Watchlist'),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+class DemoNotice extends GetView<DemoSessionController> {
+  const DemoNotice({
+    super.key,
+    this.showSync = true,
+    this.showWatchSync = true,
+  });
+  final bool showWatchSync;
+  final bool showSync;
+  @override
+  Widget build(BuildContext context) => Obx(
+    () => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (showSync) const ReviewSyncStatus(),
+        if (showWatchSync) const WatchlistSyncStatus(),
+        if (controller.notice.value.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(
+              controller.notice.value,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+      ],
     ),
   );
 }
@@ -35,43 +103,76 @@ class MoviePoster extends StatelessWidget {
       [Color(0xFF304A95), Color(0xFF63B1D4)],
     ];
     final palette =
-        palettes[(movie.id == 7
-                ? 0
-                : movie.id == 6
-                ? 1
-                : movie.id == 5
-                ? 2
-                : movie.id - 1) %
-            4];
+        palettes[switch (movie.id) {
+          157336 || 666277 => 0,
+          496243 || 693134 => 1,
+          244786 || 872585 => 2,
+          569094 => 3,
+          _ => movie.id % 4,
+        }];
     return Semantics(
-      label: 'Poster contoh ${movie.title}',
+      label: 'Poster for ${movie.title}',
       image: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: palette,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Align(
-            alignment: Alignment.bottomLeft,
-            child: showTitle
-                ? Text(
-                    movie.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: palette,
+                ),
+              ),
+            ),
+            if (movie.posterUrl != null)
+              Image.network(
+                movie.posterUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                loadingBuilder: (_, child, progress) => progress == null
+                    ? child
+                    : const Center(
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+              ),
+            if (showTitle && movie.posterUrl != null)
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.transparent, Color(0xCC000000)],
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 10),
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: showTitle
+                    ? Text(
+                        movie.title,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -109,7 +210,7 @@ class MovieIdentity extends StatelessWidget {
             ),
             if (showMetadata)
               Text(
-                '${movie.year} · ${movie.genres}',
+                '${movie.yearLabel} · ${movie.genreLabel}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ...children,
@@ -125,7 +226,7 @@ class Stars extends StatelessWidget {
   final int rating;
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '$rating dari 5 bintang',
+    label: '$rating out of 5 stars',
     child: Wrap(
       children: List.generate(
         5,
@@ -157,7 +258,7 @@ class ReviewSummary extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          monthly ? 'Reviewmu bulan ini' : 'Ringkasan',
+          monthly ? 'This Month' : 'Your Stats',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 8),
@@ -168,12 +269,14 @@ class ReviewSummary extends StatelessWidget {
               _Metric(
                 value: '$count',
                 inline: monthly,
-                label: monthly ? 'film' : 'film direview',
+                label: monthly
+                    ? (count == 1 ? 'movie' : 'movies')
+                    : 'Movies Reviewed',
               ),
               _Metric(
                 inline: monthly,
                 value: count == 0 ? '—' : DisplayFormat.rating(average),
-                label: monthly ? 'rata-rata' : 'rata-rata rating',
+                label: 'Average Rating',
               ),
             ];
             return stack
@@ -190,7 +293,7 @@ class ReviewSummary extends StatelessWidget {
           const SizedBox(height: 14),
           Text.rich(
             TextSpan(
-              text: 'Genre favorit: ',
+              text: 'Favorite Genre: ',
               children: [
                 TextSpan(
                   text: favorite,
@@ -206,7 +309,7 @@ class ReviewSummary extends StatelessWidget {
         ],
         if (count == 0) ...[
           const SizedBox(height: 12),
-          const Text('Mulai dengan menulis review pertamamu.'),
+          const Text('No reviews yet.'),
         ],
       ],
     ),
@@ -313,16 +416,17 @@ class FilterMenu<T> extends StatelessWidget {
 Future<bool> confirmDemoAction({
   required String title,
   required String description,
-  String action = 'Hapus dari demo',
+  String action = 'Delete',
 }) async =>
     await Get.dialog<bool>(
       AlertDialog(
+        scrollable: true,
         title: Text(title),
         content: Text(description),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             key: const Key('confirm-demo-action'),
@@ -338,8 +442,6 @@ class MissingMovie extends StatelessWidget {
   const MissingMovie({super.key});
   @override
   Widget build(BuildContext context) => const CinemaPanel(
-    child: Text(
-      'Film belum dipilih. Kembali dan pilih film dari Beranda atau Watchlist.',
-    ),
+    child: Text('No movie selected. Choose a movie from Home or Watchlist.'),
   );
 }
